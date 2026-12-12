@@ -67,13 +67,11 @@ esac
     const target = await readFile(targetFile, "utf8");
     assert.deepEqual(getToolCallNames(result), ["worktrunk"]);
     assert.equal(result.providerRequests.length, 2, "one move must start exactly one continuation turn");
-    const continuedRequest = result.providerRequests[1] as { systemPrompt?: unknown };
-    assert.equal(typeof continuedRequest.systemPrompt, "string");
-    assert.match(
-      continuedRequest.systemPrompt as string,
-      new RegExp(`Current working directory: ${target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "m"),
-      await readFile(logFile, "utf8"),
-    );
+    const continuedRequest = result.providerRequests[1] as {
+      messages?: Array<{ role?: string; sections?: { cwd?: string } }>;
+    };
+    const cwd = continuedRequest.messages?.filter((message) => message.role === "system").at(-1)?.sections?.cwd;
+    assert.ok(cwd?.split("\n").includes(target), await readFile(logFile, "utf8"));
     assert.equal((result.messages.at(-1) as { role?: unknown } | undefined)?.role, "assistant");
   } finally {
     await rm(root, { recursive: true, force: true });
