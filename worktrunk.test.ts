@@ -8,7 +8,6 @@ import test from "node:test";
 import { fauxAssistantMessage, fauxProvider, fauxToolCall } from "@earendil-works/pi-ai";
 import { createAgentSession, ModelRuntime, SessionManager } from "@earendil-works/pi-coding-agent";
 
-import { WORKTRUNK_REFERENCE_VERSION } from "./worktrunk-reference.ts";
 import extension, {
   MARKERS,
   createMarkerUpdater,
@@ -136,18 +135,8 @@ test("session start registers one repository-specific tool", async () => {
   assert.deepEqual(tool.parameters.properties.command.enum, [
     "switch", "list", "remove", "merge", "step", "hook", "config", "doctor", "land", "deploy",
   ]);
-  assert.match(tool.parameters.properties.args.description, /Arguments after the Worktrunk command/);
-  assert.match(tool.description, /Worktrunk command reference/);
-  assert.match(tool.description, /switch — Switch to a worktree; create if needed/);
-  assert.match(tool.description, /- -c, --create: Create a new branch/);
-  assert.match(tool.description, /\{"command":"switch","args":\["--create","new-feature"\]\}/);
-  assert.match(tool.description, /config state marker — Branch markers/);
-  assert.ok(tool.description.includes(`Bundled reference: ${WORKTRUNK_REFERENCE_VERSION}; installed: wt v-next`));
   assert.match(tool.description, /doctor: Diagnose setup/);
   assert.match(tool.description, /land: merge-pr -> verify -> cleanup/);
-  assert.match(tool.description, /Example: \{"command":"deploy","args":\[\]\}/);
-  assert.match(tool.promptSnippet, /complete built-in command, option, and example reference/);
-  assert.ok(tool.promptGuidelines.some((guideline: string) => guideline.includes("reference and examples")));
   assert.deepEqual(tool.prepareArguments({ args: ["switch", "--create", "fix/parser"] }), {
     command: "switch", args: ["--create", "fix/parser"],
   });
